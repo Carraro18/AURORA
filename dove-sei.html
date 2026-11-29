@@ -110,7 +110,7 @@ tr.qui td{background:rgba(255,181,71,.08)}
 <svg class="divider" viewBox="0 0 210 14" aria-hidden="true"><defs><linearGradient id="dl" x1="0" x2="1"><stop offset="0" stop-color="#cfd9ee" stop-opacity="0"/><stop offset="1" stop-color="#cfd9ee" stop-opacity=".8"/></linearGradient><linearGradient id="dr" x1="1" x2="0"><stop offset="0" stop-color="#cfd9ee" stop-opacity="0"/><stop offset="1" stop-color="#cfd9ee" stop-opacity=".8"/></linearGradient></defs><rect x="4" y="6.5" width="88" height="1" fill="url(#dl)"/><rect x="118" y="6.5" width="88" height="1" fill="url(#dr)"/><defs><radialGradient id="fg"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#c9f3ff" stop-opacity=".85"/><stop offset="1" stop-color="#7fd8ff" stop-opacity="0"/></radialGradient></defs><g class="flare"><circle cx="105" cy="7" r="16" fill="url(#fg)"/><path d="M105 -7 L105.8 6 L105 21 L104.2 8Z M64 7 L104 6 L146 7 L104 8Z" fill="#fff"/></g><path class="star" d="M105 0 L107 5 L112 7 L107 9 L105 14 L103 9 L98 7 L103 5Z" fill="#e8eefb"/></svg><div class="ts">Trading System</div><div class="by">by Samuele Carraro</div></div>
 <div class="hero"><h1>Dove sei nella storia di AURORA</h1>
 <p>Scegli quando hai iniziato a copiare AURORA e come copi. Vedi il tuo risultato e cosa è successo, in 23 anni di storico, a chi si è trovato nella tua stessa situazione.</p></div></header>
-<nav style="margin-bottom:14px"><a href="https://carraro18.github.io/AURORA/">📊 Storico e simulatore</a><a href="https://carraro18.github.io/AURORA/come-funziona.html">⚙️ Come funziona</a><a href="https://carraro18.github.io/AURORA/domande-risposte.html">❓ Domande</a><a href="https://carraro18.github.io/AURORA/dove-sei.html" class="on">🧭 Dove sei</a></nav>
+<nav style="margin-bottom:14px"><a href="https://carraro18.github.io/AURORA/percorso.html">🗺️ Percorso</a><a href="https://carraro18.github.io/AURORA/">📊 Storico e simulatore</a><a href="https://carraro18.github.io/AURORA/come-funziona.html">⚙️ Come funziona</a><a href="https://carraro18.github.io/AURORA/domande-risposte.html">❓ Domande</a><a href="https://carraro18.github.io/AURORA/dove-sei.html" class="on">🧭 Dove sei</a></nav>
 <div class="card"><div class="ctrl">
 <div><label for="ing">Quando hai iniziato a copiare?</label><input type="date" id="ing"></div>
 <div><span class="lb" id="lbp">Come copi?</span><div class="prof" role="group" aria-labelledby="lbp">
@@ -191,5 +191,6 @@ fetch('dati/dove_sei.json?t='+Date.now()).then(r=>r.json()).then(d=>{
 }
 </script>
 <script data-goatcounter="https://aurorab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="percorso.js?v=100"></script>
 <script src="contatore.js?v=101"></script>
 </body></html>
