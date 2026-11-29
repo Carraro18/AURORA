@@ -147,7 +147,9 @@ tr.qui td{background:rgba(255,181,71,.08)}
 <script>
 {
 const R=[[1,79,'1 settimana','2 mesi','9 mesi'],[2.5,62,'2 settimane','3 mesi','9 mesi'],[5,40,'1 mese','4 mesi','9 mesi'],[7.5,26,'2 mesi','5 mesi','9 mesi'],[10,16,'2 mesi','4 mesi','8 mesi'],[15,5,'2 mesi','3 mesi e mezzo','4 mesi e mezzo']];
-let f=1,G=[],dati=null;
+let f=1,G=[],dati=null,scelta=false;
+const inv={};
+function conta(p){if(inv[p])return;inv[p]=true;let n=0;(function pr(){if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:p,title:p,event:true});else if(n++<40)setTimeout(pr,250);})();}
 const $=id=>document.getElementById(id);
 const pc=x=>(x).toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
 const sg=x=>(x>0?'+':(x<0?'−':''))+pc(Math.abs(x));
@@ -161,23 +163,24 @@ function disegna(){
   const b=dati?calcola():0, v=b*f;
   const a=-90+(Math.max(-15,Math.min(10,b))+15)/25*180, t=a*Math.PI/180;
   const x=200+140*Math.sin(t), y=200-140*Math.cos(t);
-  let col,tit,txt;
+  let col,tit,txt,slug='guadagno';
   if(b>=0){col='#2fbf71';tit='Sei in guadagno';txt='Bene. Ricorda però che 8 volte su 10, nel primo anno, si torna almeno una volta sotto il punto di partenza: è normale.';}
   else{const q=-b;let k=0;R.forEach((r,i)=>{if(q>=r[0])k=i;});const r=R[k];
     col=q<2.5?'#f2c94c':(q<7.5?'#f08a3c':'#ff4757');
     tit=q<2.5?'Quasi in pari':(q<7.5?'Normale amministrazione':(q<15?'Calo profondo':'Calo raro'));
+    slug=q<2.5?'quasi-pari':(q<7.5?'normale':(q<15?'profondo':'raro'));
     txt=(q<1?'Sei appena sotto la partenza. ':'')+'Chi si è trovato '+sg(-r[0]*f)+' o più sotto la partenza è tornato in pari in genere in '+r[2]+', 9 volte su 10 entro '+r[3]+'.';}
   for(const id of ['dot','glow']){$(id).setAttribute('cx',x.toFixed(1));$(id).setAttribute('cy',y.toFixed(1));}
   $('glow').setAttribute('fill',col);
   const n=$('num'); n.textContent=dati?sg(v):'–'; n.setAttribute('fill',col);
   $('lmin').textContent='−'+(15*f)+'%'; $('lmax').textContent='+'+(10*f)+'%';
-  if(dati){$('st').textContent=tit;$('st').style.color=col;$('sd').textContent=txt;}
+  if(dati){$('st').textContent=tit;$('st').style.color=col;$('sd').textContent=txt;if(scelta)conta('dove-sei/stato/'+slug);}
   $('tab').innerHTML=R.map(r=>'<tr'+(b<0&&-b>=r[0]?' class="qui"':'')+'><td><b>'+sg(-r[0]*f)+'</b></td><td>'+r[1]+' su 100</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>').join('');
 }
 document.querySelectorAll('.prof button').forEach(bt=>bt.addEventListener('click',()=>{
-  document.querySelectorAll('.prof button').forEach(x=>x.classList.toggle('on',x===bt)); f=Number(bt.dataset.f); disegna();
+  document.querySelectorAll('.prof button').forEach(x=>x.classList.toggle('on',x===bt)); f=Number(bt.dataset.f); conta('dove-sei/profilo/'+['','P','D','A'][f]); disegna();
 }));
-$('ing').addEventListener('change',disegna);
+$('ing').addEventListener('change',()=>{scelta=true;conta('dove-sei/data-scelta');disegna();});
 disegna();
 fetch('dati/dove_sei.json?t='+Date.now()).then(r=>r.json()).then(d=>{
   dati=d; G=Array.isArray(d.giorni)?d.giorni.filter(g=>Array.isArray(g)&&typeof g[0]==='string'&&typeof g[1]==='number'):[];
