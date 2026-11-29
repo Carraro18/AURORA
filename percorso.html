@@ -84,12 +84,45 @@ details[open] summary::after{content:"–"} details[open]{border-color:#ffb54788
 <p>Sei nuovo? Segui questi passi in ordine: in mezz'ora sai cos'è AURORA, come funziona e se fa per te. Nessuna fretta: puoi fermarti a ogni passo.</p></div></header>
 <nav style="margin-bottom:14px"><a href="https://carraro18.github.io/AURORA/percorso.html" class="on">🗺️ Percorso</a><a href="https://carraro18.github.io/AURORA/">📊 Storico e simulatore</a><a href="https://carraro18.github.io/AURORA/come-funziona.html">⚙️ Come funziona</a><a href="https://carraro18.github.io/AURORA/domande-risposte.html">❓ Domande</a><a href="https://carraro18.github.io/AURORA/dove-sei.html">🧭 Dove sei</a></nav>
 <div id="percorso"></div>
+<div class="card" style="margin-top:14px"><h2>Cosa manca?</h2>
+<p style="color:var(--tx2)">Non hai trovato qualcosa? C'è una domanda senza risposta o una cosa che vorresti leggere? Scrivilo qui: ci aiuti a migliorare il sito. Il messaggio arriva solo a Samuele, non è pubblico.</p>
+<form id="cm" style="margin:0">
+<label for="cmt" style="display:block;font-size:13.5px;color:var(--tx2);margin-bottom:6px">Il tuo messaggio</label>
+<textarea id="cmt" maxlength="500" rows="4" placeholder="Es. non ho capito come funziona la FEE…" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--tx);font:inherit;font-size:16px;resize:vertical"></textarea>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap">
+<small id="cmn" style="color:var(--tx3)">0 / 500 · non scrivere dati personali</small>
+<button type="submit" class="btn" style="border:0;cursor:pointer;font:inherit;font-weight:700">Invia</button></div>
+<p id="cmo" role="status" style="margin:10px 0 0;color:var(--tx2)"></p>
+</form></div>
 <div class="card" style="margin-top:14px"><h2>Sempre a portata di mano</h2><p style="color:var(--tx2)">In qualsiasi momento del percorso, per ogni dubbio:</p><div class="big">
 <a href="domande-risposte.html"><span class="ic">❓</span><div><b>Domande e risposte</b><span>I dubbi più comuni, con la ricerca</span></div></a>
 <a href="https://t.me/+MnCgmU8q70VlNWU0" target="_blank" rel="noopener"><span class="ic">💬</span><div><b>Forum</b><span>Chiedi agli altri e a Samuele</span></div></a>
 </div></div>
 <footer>Il trading comporta il rischio di perdere in tutto o in parte il capitale. Lo storico dal 2003 è una simulazione su dati passati e i risultati passati non garantiscono quelli futuri. Nulla di quanto pubblicato è consulenza finanziaria.</footer></div>
 <script src="percorso.js?v=101"></script>
+<script>
+{
+const f=document.getElementById('cm'),t=document.getElementById('cmt'),n=document.getElementById('cmn'),o=document.getElementById('cmo');
+let ultimo=0;
+t.addEventListener('input',()=>{n.textContent=t.value.length+' / 500 · non scrivere dati personali';});
+f.addEventListener('submit',e=>{
+  e.preventDefault();
+  const testo=t.value.trim().slice(0,500);
+  if(testo.length<3){o.textContent='Scrivi almeno qualche parola.';return;}
+  if(Date.now()-ultimo<60000){o.textContent='Messaggio già inviato: aspetta un minuto prima di mandarne un altro.';return;}
+  let k=0;
+  (function prova(){
+    if(window.goatcounter&&window.goatcounter.count){
+      window.goatcounter.count({path:'messaggio/'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:testo,event:true});
+      ultimo=Date.now(); t.value=''; n.textContent='0 / 500 · non scrivere dati personali';
+      o.textContent='Grazie! Il messaggio è stato inviato a Samuele.';
+    } else if(k++<12) setTimeout(prova,250);
+    else o.innerHTML='Non riusciamo a inviarlo (forse un blocco delle pubblicità nel browser). Puoi scriverlo nel <a href="https://t.me/+MnCgmU8q70VlNWU0" target="_blank" rel="noopener">Forum</a>.';
+  })();
+});
+}
+</script>
+
 <script data-goatcounter="https://aurorab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="contatore.js?v=101"></script>
 </body></html>
