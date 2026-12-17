@@ -205,6 +205,7 @@ footer{margin-top:22px}
     <h2>Disclaimer – avvertenze importanti</h2>
     <ul>
       <li><b>Simulazione ipotetica.</b> I risultati sono calcolati applicando le regole del sistema ai prezzi storici: non sono risultati di un conto reale. Le simulazioni hanno limiti noti (spread e commissioni inclusi; lo slittamento, cioè la differenza tra il prezzo previsto e quello eseguito, è stimato pari all'1% del rischio di ogni trade: è compreso sempre nel calo massimo e, con "% del capitale", anche nei guadagni; con "€ fissi" guadagni, anni e mesi positivi non lo comprendono e sarebbero più bassi) e possono differire, anche molto, da quanto ottenibile davvero.</li>
+      <li><b>Limite al rischio.</b> Con "% del capitale" il rischio a trade smette di crescere a 1.000 € (o al rischio iniziale, se è già più alto): con cifre molto grandi gli ordini reali non sarebbero eseguiti agli stessi prezzi. La percentuale del calo massimo è calcolata senza questo limite, per prudenza.</li>
       <li><b>Nessuna garanzia.</b> I risultati passati, e a maggior ragione quelli simulati, non sono indicativi né garanzia di risultati futuri.</li>
       <li><b>Rischio elevato.</b> Il trading su valute e indici tramite CFD e leva finanziaria comporta un rischio elevato di perdere denaro rapidamente, fino all'intero capitale investito. Investi solo denaro che puoi permetterti di perdere.</li>
       <li><b>Non è consulenza.</b> Questa pagina ha solo scopo informativo: non è una raccomandazione personalizzata, una consulenza in materia di investimenti né un'offerta o sollecitazione all'investimento. Ogni decisione resta sotto la tua responsabilità; per valutazioni sulla tua situazione rivolgiti a un consulente autorizzato.</li>
@@ -237,6 +238,7 @@ const PAGE_URL='https://carraro18.github.io/AURORA/';
 const TG_URL='https://t.me/+cAgJJ-rI9ok3ZTY8'; // link del canale Telegram (es. https://t.me/nomecanale)
 const MAXT=Math.max(...DAYS.map(d=>d.r.length));
 const CAPMIN=3000, FEE=30;
+const RISKCAP=1000; // con "% del capitale" il rischio a trade smette di crescere a 1.000 € (o al rischio iniziale, se è già più alto)
 const SLIT=0.01; // slittamento medio stimato: 1% del rischio di ogni trade; sempre nel calo massimo e nel rischio, nei guadagni solo con "% del capitale"
 
 const fmt=(v,d)=>Math.abs(v).toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'});
@@ -289,7 +291,7 @@ document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{
   if(c>0&&r>0) riskEl.value = mode==='eur' ? Math.round(c*r/100*100)/100 : Math.round(r/c*100*1000)/1000;
   $('riskLbl').textContent = mode==='pct'?'Rischio a trade (%)':'Rischio a trade (€)';
   $('riskWrap').dataset.u = mode==='pct'?'%':'€';
-  $('modeNote').textContent = mode==='pct'?'Il rischio cresce con il conto (interesse composto)':'Stessa cifra a ogni trade, senza interesse composto';
+  $('modeNote').textContent = mode==='pct'?'Il rischio cresce con il conto (interesse composto) fino a 1.000 € a trade, poi resta fisso':'Stessa cifra a ogni trade, senza interesse composto';
   run();
 });
 function setTg(v){dropBest=v;tg.classList.toggle('on',v);tg.setAttribute('aria-checked',v);run();}
@@ -301,7 +303,8 @@ taxEl.addEventListener('input',()=>{clearTimeout(window._t);window._t=setTimeout
 [y1,y2].forEach(e=>e.addEventListener('change',run));
 
 
-function simulate(o,days,payTax,sl=0){
+function simulate(o,days,payTax,sl=0,lim=true){
+  const top=Math.max(RISKCAP,o.cap*o.risk/100); let capY=null;
   const V=X[o.y1];
   let eq=o.cap, ruined=false, curY=null, yStart=eq, carry=[], totTax=0, acc=o.cap, hwm=o.cap, totFee=0;
   const wk=t=>Math.floor((t.getTime()/DAY+3)/7);
@@ -320,6 +323,7 @@ function simulate(o,days,payTax,sl=0){
     curY=d.y;
     if(ruined){curve.push({...d,eq:0,pnl:0});continue;}
     let risk=o.mode==='pct'?eq*o.risk/100:o.risk;
+    if(o.mode==='pct'&&lim&&risk>top){risk=top;if(capY===null)capY=d.y;}
     const v=V&&V[d.i], r=(v?v.map(x=>x/1000):d.r).map(x=>sl?x-sl:x);
     const pnl=r.reduce((a,b)=>a+b,0)*risk;
     eq+=pnl; acc+=pnl; if(eq<=0){eq=0;ruined=true;}
@@ -327,7 +331,7 @@ function simulate(o,days,payTax,sl=0){
     curve.push({...d,r,eq,pnl});
   }
   if(curY!==null)closeYear(curY);
-  return{curve,eq,totTax,totFee,ruined};
+  return{curve,eq,totTax,totFee,ruined,capY,top};
 }
 
 let chart=null, scaleType='linear';
@@ -351,16 +355,17 @@ function run(){
     const keys=Object.keys(ys);
     if(keys.length>=4){excluded=keys.sort((p,q)=>ys[q]-ys[p]).slice(0,2).map(Number).sort();days=days.filter(d=>!excluded.includes(d.y));}
   }
-  const sg=o.mode==="pct"?SLIT:0, g=simulate(o,days,false,sg), n=simulate(o,days,true,sg), p=simulate(o,days,false,SLIT);
-  render(o,g,n,p,excluded,dropBest&&!excluded.length);
+  const sg=o.mode==="pct"?SLIT:0, g=simulate(o,days,false,sg), n=simulate(o,days,true,sg), p=simulate(o,days,false,SLIT,false), pe=simulate(o,days,false,SLIT);
+  render(o,g,n,p,pe,excluded,dropBest&&!excluded.length);
 }
 
-function render(o,g,n,p,excluded,tooShort){
+function render(o,g,n,p,pe,excluded,tooShort){
   const c=g.curve, out=$('out');
   if(!c.length){out.innerHTML='<div class="card">Nessun trade nel periodo scelto.</div>';return;}
   let nT=0,w=0,gp=0,gl=0,maxSt=0,st=0;
   c.forEach(d=>d.r.forEach(r=>{nT++;if(r>0){w++;gp+=r;st=0}else{gl-=r;st++;if(st>maxSt)maxSt=st}}));
-  let pk=o.cap,mdd=0,mddE=0;p.curve.forEach(d=>{if(d.eq>pk)pk=d.eq;const dd=(pk-d.eq)/pk*100;if(dd>mdd)mdd=dd;if(pk-d.eq>mddE)mddE=pk-d.eq;});
+  let pk=o.cap,mdd=0,mddE=0;p.curve.forEach(d=>{if(d.eq>pk)pk=d.eq;const dd=(pk-d.eq)/pk*100;if(dd>mdd)mdd=dd;});
+  pk=o.cap;pe.curve.forEach(d=>{if(d.eq>pk)pk=d.eq;if(pk-d.eq>mddE)mddE=pk-d.eq;}); // % senza il limite (più prudente), euro con il limite
   const span=(c[c.length-1].t-new Date(Date.UTC(o.y1,0,1)))/DAY/365.25 - excluded.length;
   const yrs=Math.max(span,0.1);
   const grossP=g.eq-o.cap, netP=n.eq-o.cap;
@@ -381,6 +386,7 @@ function render(o,g,n,p,excluded,tooShort){
   out.innerHTML=(rpw>RWARN()+0.0001?warnHigh(rpw):'')+`
   ${g.ruined?'<div class="card warn">Con questo rischio il conto sarebbe andato a zero: prova un rischio più basso.</div>':''}
   ${excluded.length?`<div class="excl">Anni esclusi dal calcolo: ${excluded.join(' e ')}</div>`:''}
+  ${g.capY!==null?`<div class="excl">Dal ${g.capY} il rischio resta fermo a ${eur(g.top)} a trade: oltre quella cifra il simulatore non lo aumenta.</div>`:''}
   ${tooShort?'<div class="excl">Per togliere i 2 anni migliori scegli un periodo di almeno 4 anni.</div>':''}
   <div class="hero">
     <div><div class="l">Capitale finale netto</div><div class="hv">${eur(n.eq)}</div><div class="n">${eur(o.cap)} iniziali + ${eur(netP)} di guadagno netto · ${period}</div></div>
@@ -466,7 +472,7 @@ function summaryText(){const s=window._s;if(!s)return'';const o=s.o;return `🌅
 Simulazione ${s.period}${s.excluded.length?' (senza i 2 anni migliori: '+s.excluded.join(' e ')+')':''}
 
 Capitale iniziale: ${eur(o.cap)}
-Rischio: ${s.riskTxt}
+Rischio: ${s.riskTxt}${s.g.capY!==null?' (massimo '+eur(s.g.top)+')':''}
 
 💰 Capitale finale netto: ${eur(s.n.eq)}
 📈 Guadagno lordo: ${eur(s.grossP)} (${pct(s.cg)} l'anno)
