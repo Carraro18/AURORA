@@ -181,7 +181,7 @@ footer{margin-top:22px}
     <aside class="card panel">
       <h2>Impostazioni</h2>
       <div class="field"><label for="cap">Capitale iniziale (€)</label><div class="unit" data-u="€"><input id="cap" type="text" inputmode="numeric" autocomplete="off" value="3.000"></div><div class="sub">Capitale minimo per copiare AURORA: 3.000 €</div></div>
-      <div class="field"><label for="tol">Perdita massima che accetti (% del capitale)</label><div class="unit" data-u="%"><input id="tol" type="number" inputmode="decimal" min="1" max="100" step="any" value="30"></div><div id="tolOut"></div></div>
+      <div class="field"><label for="tol">Perdita massima che accetti (% del capitale)</label><div class="unit" data-u="%"><input id="tol" type="number" inputmode="decimal" min="1" max="75" step="any" value="30"></div><div id="tolOut"></div></div>
       <div class="field"><label for="risk" id="riskLbl">Rischio a trade (€)</label><div class="unit" id="riskWrap" data-u="€"><input id="risk" type="number" inputmode="decimal" min="0.01" step="any" value="75"></div><div class="hint" id="riskHint"></div><div class="sub" id="dayHint"></div><div class="sub">Stessa cifra a ogni trade, senza interesse composto</div></div>
       <div class="row2">
         <div class="field"><label for="y1">Dall'anno</label><select id="y1"></select></div>
@@ -248,11 +248,11 @@ function updHint(){
 // calo peggiore dello storico con la stessa cifra a ogni trade (slittamento incluso), in % del capitale iniziale per chi parte nel momento peggiore
 const DDR=(()=>{let c=0,pk=0,m=0;for(const d of DAYS){c+=d.r.reduce((a,b)=>a+b,0)-SLIT*d.r.length;if(c>pk)pk=c;if(pk-c>m)m=pk-c;}return m;})();
 function histDD(rp){return Math.min(1,DDR*rp/100);}
-const MARGIN=1.5, TOLWARN=71, RHARD=1.5;
-function riskForTol(t){if(t>=100)return RHARD; const target=t/100/MARGIN; let lo=0.001,hi=10;
+const MARGIN=1.5, TOLWARN=52.4, RHARD=1.06;
+function riskForTol(t){const target=t/100/MARGIN; let lo=0.001,hi=10;
   for(let k=0;k<40;k++){const m=(lo+hi)/2; if(histDD(m)>target)hi=m; else lo=m;}
   return Math.max(Math.round(lo*100)/100,0.01);}
-const TOLMAX=Math.min(100,Math.ceil(histDD(RHARD)*MARGIN*1000)/10); // perdita massima ammessa (corrisponde all'1,5% a trade, profilo Aggressivo)
+const TOLMAX=Math.min(100,Math.round(histDD(RHARD)*MARGIN*1000)/10); // perdita massima ammessa (corrisponde all'1,06% a trade, profilo Aggressivo)
 const RMAX=()=>RHARD; // rischio massimo a trade (%) ammesso
 let _rwarn=null; const RWARN=()=>_rwarn??(_rwarn=riskForTol(TOLWARN)); // oltre questo rischio: avviso rosso
 const warnHigh=rp=>'<div class="card warn" style="font-size:15px;line-height:1.5"><b>⚠️ Rischio molto alto (profilo Aggressivo).</b><br>Partendo nel momento peggiore dello storico avresti perso circa il '+pct(histDD(rp)*100,0)+' del capitale iniziale. Scegli questo rischio solo se sei disposto a sopportare cali così forti.</div>';
@@ -270,7 +270,7 @@ function fromRisk(){
   if(!(c>0&&r>0))return;
   const rp=r/c*100, hd=histDD(rp)*100, t=Math.min(TOLMAX,Math.round(hd*MARGIN*10)/10);
   $('tol').value=t;
-  if(rp>RHARD+0.0001){o.innerHTML='<div class="err">Rischio troppo elevato per il capitale indicato: il massimo è '+pct(RHARD,1)+' a trade.</div>';return;}
+  if(rp>RHARD+0.0001){o.innerHTML='<div class="err">Rischio troppo elevato per il capitale indicato: il massimo è '+pct(RHARD,2)+' a trade.</div>';return;}
   o.innerHTML=(rp>RWARN()+0.0001?'<div class="err">Rischio molto alto: profilo Aggressivo.</div>':'')+'<div class="hint">Perdita massima calcolata dal rischio a trade: '+pct(t,1)+'</div><div class="sub">Partendo nel momento peggiore della storia avresti perso il '+pct(hd,0)+' del capitale iniziale: resta un margine di sicurezza, perché il futuro può essere peggio del passato.</div>';
 }
 function setTg(v){dropBest=v;tg.classList.toggle('on',v);tg.setAttribute('aria-checked',v);run();}

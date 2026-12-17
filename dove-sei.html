@@ -114,7 +114,7 @@ tr.qui td{background:rgba(255,181,71,.08)}
 <div class="card"><div class="ctrl">
 <div><label for="ing">Quando hai iniziato a copiare?</label><input type="date" id="ing"></div>
 <div><span class="lb" id="lbp">Come copi?</span><div class="prof" role="group" aria-labelledby="lbp">
-<button type="button" data-f="1" class="on">Prudente 0,5%</button><button type="button" data-f="2">Dinamico 1%</button><button type="button" data-f="3">Aggressivo 1,5%</button></div></div>
+<button type="button" data-f="0.84" data-p="P" class="on">Prudente 0,42%</button><button type="button" data-f="1.48" data-p="D">Dinamico 0,74%</button><button type="button" data-f="2.12" data-p="A">Aggressivo 1,06%</button></div></div>
 </div></div>
 <div class="card">
 <svg class="gauge" viewBox="0 0 400 236" role="img" aria-labelledby="gt"><title id="gt">Il tuo risultato da quando sei entrato</title>
@@ -147,7 +147,7 @@ tr.qui td{background:rgba(255,181,71,.08)}
 <script>
 {
 const R=[[1,79,'1 settimana','2 mesi','9 mesi'],[2.5,62,'2 settimane','3 mesi','9 mesi'],[5,40,'1 mese','4 mesi','9 mesi'],[7.5,26,'2 mesi','5 mesi','9 mesi'],[10,16,'2 mesi','4 mesi','8 mesi'],[15,5,'2 mesi','3 mesi e mezzo','4 mesi e mezzo']];
-let f=1,G=[],dati=null,scelta=false;
+let f=0.84,G=[],dati=null,scelta=false;
 const inv={};
 function conta(p){if(inv[p])return;inv[p]=true;let n=0;(function pr(){if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:p,title:p,event:true});else if(n++<40)setTimeout(pr,250);})();}
 const $=id=>document.getElementById(id);
@@ -173,12 +173,12 @@ function disegna(){
   for(const id of ['dot','glow']){$(id).setAttribute('cx',x.toFixed(1));$(id).setAttribute('cy',y.toFixed(1));}
   $('glow').setAttribute('fill',col);
   const n=$('num'); n.textContent=dati?sg(v):'–'; n.setAttribute('fill',col);
-  $('lmin').textContent='−'+(15*f)+'%'; $('lmax').textContent='+'+(10*f)+'%';
+  $('lmin').textContent='−'+pc(15*f); $('lmax').textContent='+'+pc(10*f);
   if(dati){$('st').textContent=tit;$('st').style.color=col;$('sd').textContent=txt;if(scelta)conta('dove-sei/stato/'+slug);}
   $('tab').innerHTML=R.map(r=>'<tr'+(b<0&&-b>=r[0]?' class="qui"':'')+'><td><b>'+sg(-r[0]*f)+'</b></td><td>'+r[1]+' su 100</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>').join('');
 }
 document.querySelectorAll('.prof button').forEach(bt=>bt.addEventListener('click',()=>{
-  document.querySelectorAll('.prof button').forEach(x=>x.classList.toggle('on',x===bt)); f=Number(bt.dataset.f); conta('dove-sei/profilo/'+['','P','D','A'][f]); disegna();
+  document.querySelectorAll('.prof button').forEach(x=>x.classList.toggle('on',x===bt)); f=Number(bt.dataset.f); conta('dove-sei/profilo/'+bt.dataset.p); disegna();
 }));
 $('ing').addEventListener('change',()=>{scelta=true;conta('dove-sei/data-scelta');disegna();});
 disegna();
