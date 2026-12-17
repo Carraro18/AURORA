@@ -68,7 +68,7 @@ header .intro p{margin:0;color:var(--tx2);max-width:620px;font-size:16px}
 .brand .ts{font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:12.5px;color:#e3eaf8;margin-top:4px;letter-spacing:.42em;padding-left:.42em;text-transform:uppercase}
 .brand .by{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:500;font-size:19px;color:var(--tx2);margin-top:2px;letter-spacing:.02em}
 @media(max-width:480px){.brand img{height:112px}.brand .ts{font-size:11px}.brand .by{font-size:17px}}
-.disc{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:#ffd77a;font-weight:500;background:rgba(255,190,60,.12);border:1px solid rgba(255,190,60,.55);border-left:4px solid #ffbe3c;border-radius:12px;padding:12px 14px;margin:-4px 0 16px}
+.disc{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:#ffd77a;font-weight:500;background:rgba(255,190,60,.12);border:1px solid rgba(255,190,60,.55);border-left:4px solid #ffbe3c;border-radius:12px;padding:12px 14px;margin:0 0 16px}
 .disc b{color:#ffe3a3;font-weight:700}
 .disc .ic{font-size:18px;line-height:1}
 .err{font-size:12.5px;color:#ff8f8f;margin-top:6px;font-weight:600}
@@ -93,9 +93,6 @@ input:focus,select:focus{border-color:var(--accent)}
 .unit{position:relative}.unit input{padding-right:36px}.unit::after{content:attr(data-u);position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--tx2);font-size:15px;pointer-events:none}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .hint{font-size:12.5px;color:var(--gold);margin-top:6px;font-weight:500}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:3px}
-.seg button{background:transparent;border:0;color:var(--tx2);padding:8px;border-radius:8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.seg button.on{background:var(--surface2);color:var(--tx);box-shadow:0 0 0 1px var(--line)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .toggle{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);cursor:pointer;margin-top:4px}
 .sw{flex:none;width:40px;height:22px;border-radius:99px;background:#333a4c;position:relative;transition:.2s;margin-top:1px}
@@ -185,11 +182,7 @@ footer{margin-top:22px}
       <h2>Impostazioni</h2>
       <div class="field"><label for="cap">Capitale iniziale (€)</label><div class="unit" data-u="€"><input id="cap" type="text" inputmode="numeric" autocomplete="off" value="3.000"></div><div class="sub">Capitale minimo per copiare AURORA: 3.000 €</div></div>
       <div class="field"><label for="tol">Perdita massima che accetti (% del capitale)</label><div class="unit" data-u="%"><input id="tol" type="number" inputmode="decimal" min="1" max="88" step="any" value="30"></div><div id="tolOut"></div></div>
-      <div class="field"><label>Come rischiare</label>
-        <div class="seg" id="seg"><button type="button" data-m="pct">% del capitale</button><button type="button" data-m="eur" class="on">€ fissi</button></div>
-        <div class="muted" id="modeNote" style="margin-top:6px">Stessa cifra a ogni trade, senza interesse composto</div>
-      </div>
-      <div class="field"><label for="risk" id="riskLbl">Rischio a trade (€)</label><div class="unit" id="riskWrap" data-u="€"><input id="risk" type="number" inputmode="decimal" min="0.01" step="any" value="75"></div><div class="hint" id="riskHint"></div><div class="sub" id="dayHint"></div></div>
+      <div class="field"><label for="risk" id="riskLbl">Rischio a trade (€)</label><div class="unit" id="riskWrap" data-u="€"><input id="risk" type="number" inputmode="decimal" min="0.01" step="any" value="75"></div><div class="hint" id="riskHint"></div><div class="sub" id="dayHint"></div><div class="sub">Stessa cifra a ogni trade, senza interesse composto</div></div>
       <div class="row2">
         <div class="field"><label for="y1">Dall'anno</label><select id="y1"></select></div>
         <div class="field"><label for="y2">All'anno</label><select id="y2"></select></div>
@@ -204,8 +197,8 @@ footer{margin-top:22px}
   <footer class="legal card">
     <h2>Disclaimer – avvertenze importanti</h2>
     <ul>
-      <li><b>Simulazione ipotetica.</b> I risultati sono calcolati applicando le regole del sistema ai prezzi storici: non sono risultati di un conto reale. Le simulazioni hanno limiti noti (spread e commissioni inclusi; lo slittamento, cioè la differenza tra il prezzo previsto e quello eseguito, è stimato pari all'1% del rischio di ogni trade: è compreso sempre nel calo massimo e, con "% del capitale", anche nei guadagni; con "€ fissi" guadagni, anni e mesi positivi non lo comprendono e sarebbero più bassi) e possono differire, anche molto, da quanto ottenibile davvero.</li>
-      <li><b>Limite al rischio.</b> Con "% del capitale" il rischio a trade smette di crescere a 1.000 € (o al rischio iniziale, se è già più alto): con cifre molto grandi gli ordini reali non sarebbero eseguiti agli stessi prezzi. La percentuale del calo massimo è calcolata senza questo limite, per prudenza.</li>
+      <li><b>Simulazione ipotetica.</b> I risultati sono calcolati applicando le regole del sistema ai prezzi storici: non sono risultati di un conto reale. Le simulazioni hanno limiti noti (spread e commissioni inclusi; lo slittamento, cioè la differenza tra il prezzo previsto e quello eseguito, è stimato pari all'1% del rischio di ogni trade: è compreso nel calo massimo; guadagni, anni e mesi positivi non lo comprendono e sarebbero più bassi) e possono differire, anche molto, da quanto ottenibile davvero.</li>
+      <li><b>Senza interesse composto.</b> I guadagni sono calcolati con la stessa cifra rischiata a ogni trade, senza reinvestirli. Reinvestendoli, nello storico il guadagno su più anni sarebbe stato quasi sempre più alto, ma di solito anche i cali sarebbero stati più forti.</li>
       <li><b>Nessuna garanzia.</b> I risultati passati, e a maggior ragione quelli simulati, non sono indicativi né garanzia di risultati futuri.</li>
       <li><b>Rischio elevato.</b> Il trading su valute e indici tramite CFD e leva finanziaria comporta un rischio elevato di perdere denaro rapidamente, fino all'intero capitale investito. Investi solo denaro che puoi permetterti di perdere.</li>
       <li><b>Non è consulenza.</b> Questa pagina ha solo scopo informativo: non è una raccomandazione personalizzata, una consulenza in materia di investimenti né un'offerta o sollecitazione all'investimento. Ogni decisione resta sotto la tua responsabilità; per valutazioni sulla tua situazione rivolgiti a un consulente autorizzato.</li>
@@ -233,13 +226,12 @@ function fmtCap(){const v=capEl.value,pos=capEl.selectionStart??v.length;const b
 capEl.addEventListener('input',fmtCap);
 for(let y=Y0;y<=YN;y++){y1.add(new Option(y,y));y2.add(new Option(y,y));}
 y1.value=Math.max(Y0,2020);y2.value=YN;
-let mode='eur', dropBest=false;
+let dropBest=false;
 const PAGE_URL='https://carraro18.github.io/AURORA/';
 const TG_URL='https://t.me/+cAgJJ-rI9ok3ZTY8'; // link del canale Telegram (es. https://t.me/nomecanale)
 const MAXT=Math.max(...DAYS.map(d=>d.r.length));
 const CAPMIN=3000, FEE=30;
-const RISKCAP=1000; // con "% del capitale" il rischio a trade smette di crescere a 1.000 € (o al rischio iniziale, se è già più alto)
-const SLIT=0.01; // slittamento medio stimato: 1% del rischio di ogni trade; sempre nel calo massimo e nel rischio, nei guadagni solo con "% del capitale"
+const SLIT=0.01; // slittamento medio stimato: 1% del rischio di ogni trade; nel calo massimo e nel rischio, non nei guadagni
 
 const fmt=(v,d)=>Math.abs(v).toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'});
 const eur=(v,d=0)=>(v<0?'−':'')+'€ '+fmt(v,d);
@@ -249,8 +241,8 @@ const num=(v,d=2)=>(v<0?'−':'')+fmt(v,d);
 function updHint(){
   const c=capVal(), r=+riskEl.value;
   if(!(c>0&&r>0)){$('riskHint').textContent='';return;}
-  const e=mode==='pct'?c*r/100:r, p=mode==='pct'?r:r/c*100;
-  $('riskHint').textContent = mode==='pct' ? '= '+eur(e,e<100?2:0)+' a trade sul capitale iniziale' : '= '+pct(p,2)+' del capitale iniziale';
+  const e=r, p=r/c*100;
+  $('riskHint').textContent = '= '+pct(p,2)+' del capitale iniziale';
   $('dayHint').textContent='Rischio massimo giornaliero: '+eur(MAXT*e,MAXT*e<100?2:0)+' ('+pct(MAXT*p,1)+' del capitale), se tutti i trade del giorno chiudono in perdita';
 }
 function histDD(rp){
@@ -271,29 +263,18 @@ function fromTol(){
   if(!(t>0)){o.innerHTML='';return false;}
   if(t>TOLMAX){o.innerHTML='<div class="err">Rischio troppo elevato per il capitale indicato: il massimo è '+pct(TOLMAX,1)+'.</div>';return false;}
   const rp=riskForTol(t), hd=histDD(rp)*100;
-  riskEl.value = mode==='pct' ? rp : Math.round(c*rp/100*100)/100;
+  riskEl.value = Math.round(c*rp/100*100)/100;
   o.innerHTML=(rp>RWARN()+0.0001?'<div class="err">Rischio molto alto: profilo Aggressivo.</div>':'')+'<div class="hint">Rischio a trade calcolato: '+pct(rp,2)+(c>0?' = '+eur(c*rp/100,c*rp/100<100?2:0):'')+'</div><div class="sub">Nel periodo peggiore della storia avresti perso il '+pct(hd,0)+': resta un margine di sicurezza, perché il futuro può essere peggio del passato.</div>';
   return true;
 }
 function fromRisk(){
   const c=capVal(), r=+riskEl.value, o=$('tolOut');
   if(!(c>0&&r>0))return;
-  const rp=mode==='pct'?r:r/c*100, hd=histDD(rp)*100, t=Math.round(hd*MARGIN*10)/10;
+  const rp=r/c*100, hd=histDD(rp)*100, t=Math.round(hd*MARGIN*10)/10;
   $('tol').value=t;
   if(t>TOLMAX){o.innerHTML='<div class="err">Rischio troppo elevato per il capitale indicato: la perdita massima supera il '+pct(TOLMAX,1)+'.</div>';return;}
   o.innerHTML=(rp>RWARN()+0.0001?'<div class="err">Rischio molto alto: profilo Aggressivo.</div>':'')+'<div class="hint">Perdita massima calcolata dal rischio a trade: '+pct(t,1)+'</div><div class="sub">Nel periodo peggiore della storia avresti perso il '+pct(hd,0)+': resta un margine di sicurezza, perché il futuro può essere peggio del passato.</div>';
 }
-document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{
-  if(mode===b.dataset.m)return;
-  const c=capVal(), r=+riskEl.value;
-  mode=b.dataset.m;
-  document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));
-  if(c>0&&r>0) riskEl.value = mode==='eur' ? Math.round(c*r/100*100)/100 : Math.round(r/c*100*1000)/1000;
-  $('riskLbl').textContent = mode==='pct'?'Rischio a trade (%)':'Rischio a trade (€)';
-  $('riskWrap').dataset.u = mode==='pct'?'%':'€';
-  $('modeNote').textContent = mode==='pct'?'Il rischio cresce con il conto (interesse composto) fino a 1.000 € a trade, poi resta fisso':'Stessa cifra a ogni trade, senza interesse composto';
-  run();
-});
 function setTg(v){dropBest=v;tg.classList.toggle('on',v);tg.setAttribute('aria-checked',v);run();}
 tg.onclick=()=>setTg(!dropBest);
 tg.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();setTg(!dropBest);}};
@@ -303,8 +284,7 @@ taxEl.addEventListener('input',()=>{clearTimeout(window._t);window._t=setTimeout
 [y1,y2].forEach(e=>e.addEventListener('change',run));
 
 
-function simulate(o,days,payTax,sl=0,lim=true){
-  const top=Math.max(RISKCAP,o.cap*o.risk/100); let capY=null;
+function simulate(o,days,payTax,sl=0){
   const V=X[o.y1];
   let eq=o.cap, ruined=false, curY=null, yStart=eq, carry=[], totTax=0, acc=o.cap, hwm=o.cap, totFee=0;
   const wk=t=>Math.floor((t.getTime()/DAY+3)/7);
@@ -322,31 +302,29 @@ function simulate(o,days,payTax,sl=0,lim=true){
     if(curY!==null&&d.y!==curY)closeYear(curY);
     curY=d.y;
     if(ruined){curve.push({...d,eq:0,pnl:0});continue;}
-    let risk=o.mode==='pct'?eq*o.risk/100:o.risk;
-    if(o.mode==='pct'&&lim&&risk>top){risk=top;if(capY===null)capY=d.y;}
     const v=V&&V[d.i], r=(v?v.map(x=>x/1000):d.r).map(x=>sl?x-sl:x);
-    const pnl=r.reduce((a,b)=>a+b,0)*risk;
+    const pnl=r.reduce((a,b)=>a+b,0)*o.risk;
     eq+=pnl; acc+=pnl; if(eq<=0){eq=0;ruined=true;}
     if(payTax&&o.fee>0&&!ruined&&(k===days.length-1||wk(days[k+1].t)!==wk(d.t))&&acc>hwm){const f=(acc-hwm)*o.fee/100;acc-=f;eq-=f;hwm=acc;totFee+=f;}
     curve.push({...d,r,eq,pnl});
   }
   if(curY!==null)closeYear(curY);
-  return{curve,eq,totTax,totFee,ruined,capY,top};
+  return{curve,eq,totTax,totFee,ruined};
 }
 
 let chart=null, scaleType='linear';
 function run(){
   updHint();
   let a=+y1.value,b=+y2.value; if(b<a){[a,b]=[b,a];}
-  const o={cap:capVal(),mode,risk:+riskEl.value,y1:a,y2:b,tax:+taxEl.value||0,fee:FEE};
+  const o={cap:capVal(),risk:+riskEl.value,y1:a,y2:b,tax:+taxEl.value||0,fee:FEE};
   if(o.cap<CAPMIN){if(chart){chart.destroy();chart=null;}$('out').innerHTML=`<div class="card warn" style="font-size:15px;line-height:1.5"><b>Il capitale minimo per copiare AURORA è ${eur(CAPMIN)}.</b><br>Inserisci un capitale di almeno ${eur(CAPMIN)} per vedere la simulazione.</div>`;return;}
   if(!(o.risk>0))return;
-  const tol=+$('tol').value, rp=o.mode==='pct'?o.risk:o.risk/o.cap*100, rm=RMAX();
+  const tol=+$('tol').value, rp=o.risk/o.cap*100, rm=RMAX();
   if(tol>TOLMAX||rp>rm+0.0001){
     if(chart){chart.destroy();chart=null;}
     const maxE=o.cap*rm/100;
     $('riskHint').innerHTML='<span class="err" style="margin:0">Rischio troppo elevato per il capitale indicato</span>';
-    $('out').innerHTML=`<div class="card warn" style="font-size:15px;line-height:1.5"><b>⛔ Rischio troppo elevato per il capitale indicato.</b><br>Con ${eur(o.cap)} di capitale il rischio massimo a trade è <b>${eur(maxE,maxE<100?2:0)} (${pct(rm,2)})</b>, che corrisponde alla perdita massima accettabile del ${pct(TOLMAX,1)}.<br>Hai inserito ${o.mode==='pct'?pct(rp,2)+' = '+eur(o.cap*rp/100,0):eur(o.risk,0)+' = '+pct(rp,2)} a trade: abbassa il rischio per vedere la simulazione.</div>`;
+    $('out').innerHTML=`<div class="card warn" style="font-size:15px;line-height:1.5"><b>⛔ Rischio troppo elevato per il capitale indicato.</b><br>Con ${eur(o.cap)} di capitale il rischio massimo a trade è <b>${eur(maxE,maxE<100?2:0)} (${pct(rm,2)})</b>, che corrisponde alla perdita massima accettabile del ${pct(TOLMAX,1)}.<br>Hai inserito ${eur(o.risk,0)} = ${pct(rp,2)} a trade: abbassa il rischio per vedere la simulazione.</div>`;
     return;
   }
   let days=DAYS.filter(d=>d.y>=a&&d.y<=b), excluded=[];
@@ -355,17 +333,16 @@ function run(){
     const keys=Object.keys(ys);
     if(keys.length>=4){excluded=keys.sort((p,q)=>ys[q]-ys[p]).slice(0,2).map(Number).sort();days=days.filter(d=>!excluded.includes(d.y));}
   }
-  const sg=o.mode==="pct"?SLIT:0, g=simulate(o,days,false,sg), n=simulate(o,days,true,sg), p=simulate(o,days,false,SLIT,false), pe=simulate(o,days,false,SLIT);
-  render(o,g,n,p,pe,excluded,dropBest&&!excluded.length);
+  const g=simulate(o,days,false), n=simulate(o,days,true), p=simulate(o,days,false,SLIT);
+  render(o,g,n,p,excluded,dropBest&&!excluded.length);
 }
 
-function render(o,g,n,p,pe,excluded,tooShort){
+function render(o,g,n,p,excluded,tooShort){
   const c=g.curve, out=$('out');
   if(!c.length){out.innerHTML='<div class="card">Nessun trade nel periodo scelto.</div>';return;}
   let nT=0,w=0,gp=0,gl=0,maxSt=0,st=0;
   c.forEach(d=>d.r.forEach(r=>{nT++;if(r>0){w++;gp+=r;st=0}else{gl-=r;st++;if(st>maxSt)maxSt=st}}));
-  let pk=o.cap,mdd=0,mddE=0;p.curve.forEach(d=>{if(d.eq>pk)pk=d.eq;const dd=(pk-d.eq)/pk*100;if(dd>mdd)mdd=dd;});
-  pk=o.cap;pe.curve.forEach(d=>{if(d.eq>pk)pk=d.eq;if(pk-d.eq>mddE)mddE=pk-d.eq;}); // % senza il limite (più prudente), euro con il limite
+  let pk=o.cap,mdd=0,mddE=0;p.curve.forEach(d=>{if(d.eq>pk)pk=d.eq;const dd=(pk-d.eq)/pk*100;if(dd>mdd)mdd=dd;if(pk-d.eq>mddE)mddE=pk-d.eq;});
   const span=(c[c.length-1].t-new Date(Date.UTC(o.y1,0,1)))/DAY/365.25 - excluded.length;
   const yrs=Math.max(span,0.1);
   const grossP=g.eq-o.cap, netP=n.eq-o.cap;
@@ -378,15 +355,14 @@ function render(o,g,n,p,pe,excluded,tooShort){
   const yK=Object.keys(years).map(Number), posY=yK.filter(y=>years[y].pnl>0).length;
   const mp=m=>m.pnl/m.start*100;
   const bestM=mA.reduce((a,b)=>mp(b)>mp(a)?b:a), worstM=mA.reduce((a,b)=>mp(b)<mp(a)?b:a);
-  const riskTxt=o.mode==='pct'?num(o.risk,2)+'% del capitale a trade':eur(o.risk)+' fissi a trade';
+  const riskTxt=eur(o.risk)+' fissi a trade, senza interesse composto';
   const period=o.y1+'–'+o.y2;
   window._s={o,g,n,grossP,netP,cg,cn,mdd,nT,w,posM,mA,posY,yK,riskTxt,excluded,period};
 
-  const rpw=o.mode==='pct'?o.risk:o.risk/o.cap*100;
+  const rpw=o.risk/o.cap*100;
   out.innerHTML=(rpw>RWARN()+0.0001?warnHigh(rpw):'')+`
   ${g.ruined?'<div class="card warn">Con questo rischio il conto sarebbe andato a zero: prova un rischio più basso.</div>':''}
   ${excluded.length?`<div class="excl">Anni esclusi dal calcolo: ${excluded.join(' e ')}</div>`:''}
-  ${g.capY!==null?`<div class="excl">Dal ${g.capY} il rischio resta fermo a ${eur(g.top)} a trade: oltre quella cifra il simulatore non lo aumenta.</div>`:''}
   ${tooShort?'<div class="excl">Per togliere i 2 anni migliori scegli un periodo di almeno 4 anni.</div>':''}
   <div class="hero">
     <div><div class="l">Capitale finale netto</div><div class="hv">${eur(n.eq)}</div><div class="n">${eur(o.cap)} iniziali + ${eur(netP)} di guadagno netto · ${period}</div></div>
@@ -398,6 +374,7 @@ function render(o,g,n,p,pe,excluded,tooShort){
     <div class="kpi"><div class="l">Guadagno medio annuo</div><div class="v">${eur(netP/yrs)}</div><div class="pc ${netP<0?'neg':''}">${netP>=0?'+':''}${pct(netP/o.cap*100/yrs,1)} all'anno</div><div class="n">lordo ${eur(grossP/yrs)} (${pct(grossP/o.cap*100/yrs,1)})</div></div>
     <div class="kpi"><div class="l">Calo massimo</div><div class="v">${pct(-mdd)}</div><div class="pc neg" style="font-size:14px">${eur(-mddE)}</div><div class="n">nel momento peggiore, slittamento stimato incluso</div></div>
   </div>
+  <div class="disc" style="color:#c9f5ea;background:rgba(62,230,200,.10);border-color:rgba(62,230,200,.45);border-left-color:#3ee6c8;margin-bottom:12px"><span class="ic">ℹ️</span><span><b style="color:#e6fffa">Dati senza interesse composto.</b> Il rischio resta la stessa cifra a ogni trade e i guadagni non vengono reinvestiti. Reinvestendoli, nello storico il guadagno su più anni sarebbe stato quasi sempre più alto, ma di solito con cali più forti.</span></div>
   <div class="disc"><span class="ic">⚠️</span><span><b>Risultati statistici, non garanzia di rendimenti futuri.</b> Sono ottenuti simulando il sistema sui dati storici: mostrano come sarebbe andata in passato, non come andrà in futuro.</span></div>
 
   <div class="card">
@@ -414,7 +391,7 @@ function render(o,g,n,p,pe,excluded,tooShort){
       <tr><td>Perdite di fila (max)</td><td>${maxSt}</td></tr>
     </table></div>
     <div class="card"><h2>Giorni</h2><table class="kv">
-      <tr><td>Rischio massimo giornaliero</td><td>${eur(MAXT*(o.mode==='pct'?o.cap*o.risk/100:o.risk))}</td></tr>
+      <tr><td>Rischio massimo giornaliero</td><td>${eur(MAXT*o.risk)}</td></tr>
       <tr><td>Giorni positivi</td><td>${pct(posD/c.length*100,0)}</td></tr>
       <tr><td>Media al giorno</td><td>${eur(grossP/c.length,2)}</td></tr>
       <tr><td>Giorno migliore</td><td>${eur(best.pnl)}</td></tr>
@@ -472,7 +449,7 @@ function summaryText(){const s=window._s;if(!s)return'';const o=s.o;return `🌅
 Simulazione ${s.period}${s.excluded.length?' (senza i 2 anni migliori: '+s.excluded.join(' e ')+')':''}
 
 Capitale iniziale: ${eur(o.cap)}
-Rischio: ${s.riskTxt}${s.g.capY!==null?' (massimo '+eur(s.g.top)+')':''}
+Rischio: ${s.riskTxt}
 
 💰 Capitale finale netto: ${eur(s.n.eq)}
 📈 Guadagno lordo: ${eur(s.grossP)} (${pct(s.cg)} l'anno)
