@@ -184,7 +184,7 @@ footer{margin-top:22px}
     <aside class="card panel">
       <h2>Impostazioni</h2>
       <div class="field"><label for="cap">Capitale iniziale (€)</label><div class="unit" data-u="€"><input id="cap" type="text" inputmode="numeric" autocomplete="off" value="3.000"></div><div class="sub">Capitale minimo per copiare AURORA: 3.000 €</div></div>
-      <div class="field"><label for="tol">Perdita massima che accetti (% del capitale)</label><div class="unit" data-u="%"><input id="tol" type="number" inputmode="decimal" min="1" max="78" step="any" value="30"></div><div id="tolOut"></div></div>
+      <div class="field"><label for="tol">Perdita massima che accetti (% del capitale)</label><div class="unit" data-u="%"><input id="tol" type="number" inputmode="decimal" min="1" max="88" step="any" value="30"></div><div id="tolOut"></div></div>
       <div class="field"><label>Come rischiare</label>
         <div class="seg" id="seg"><button type="button" data-m="pct">% del capitale</button><button type="button" data-m="eur" class="on">€ fissi</button></div>
         <div class="muted" id="modeNote" style="margin-top:6px">Stessa cifra a ogni trade, senza interesse composto</div>
@@ -204,7 +204,7 @@ footer{margin-top:22px}
   <footer class="legal card">
     <h2>Disclaimer – avvertenze importanti</h2>
     <ul>
-      <li><b>Simulazione ipotetica.</b> I risultati sono calcolati applicando le regole del sistema ai prezzi storici: non sono risultati di un conto reale. Le simulazioni hanno limiti noti (commissioni, slittamenti ed esecuzioni reali non inclusi; spread incluso) e possono differire, anche molto, da quanto ottenibile davvero.</li>
+      <li><b>Simulazione ipotetica.</b> I risultati sono calcolati applicando le regole del sistema ai prezzi storici: non sono risultati di un conto reale. Le simulazioni hanno limiti noti (spread e commissioni inclusi; guadagni, anni e mesi positivi non tengono conto dello slittamento, cioè della differenza tra il prezzo previsto e quello eseguito, che li riduce; il calo massimo invece comprende uno slittamento stimato pari all'1% del rischio di ogni trade) e possono differire, anche molto, da quanto ottenibile davvero.</li>
       <li><b>Nessuna garanzia.</b> I risultati passati, e a maggior ragione quelli simulati, non sono indicativi né garanzia di risultati futuri.</li>
       <li><b>Rischio elevato.</b> Il trading su valute e indici tramite CFD e leva finanziaria comporta un rischio elevato di perdere denaro rapidamente, fino all'intero capitale investito. Investi solo denaro che puoi permetterti di perdere.</li>
       <li><b>Non è consulenza.</b> Questa pagina ha solo scopo informativo: non è una raccomandazione personalizzata, una consulenza in materia di investimenti né un'offerta o sollecitazione all'investimento. Ogni decisione resta sotto la tua responsabilità; per valutazioni sulla tua situazione rivolgiti a un consulente autorizzato.</li>
@@ -237,6 +237,7 @@ const PAGE_URL='https://carraro18.github.io/AURORA/';
 const TG_URL='https://t.me/+cAgJJ-rI9ok3ZTY8'; // link del canale Telegram (es. https://t.me/nomecanale)
 const MAXT=Math.max(...DAYS.map(d=>d.r.length));
 const CAPMIN=3000, FEE=30;
+const SLIT=0.01; // slittamento medio stimato: 1% del rischio di ogni trade, usato solo per il calo massimo e il rischio
 
 const fmt=(v,d)=>Math.abs(v).toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'});
 const eur=(v,d=0)=>(v<0?'−':'')+'€ '+fmt(v,d);
@@ -252,7 +253,7 @@ function updHint(){
 }
 function histDD(rp){
   const days=DAYS; let eq=1,pk=1,mdd=0;
-  for(const d of days){let k=rp/100;eq*=1+d.r.reduce((a,b)=>a+b,0)*k;if(eq<=0)return 1;if(eq>pk)pk=eq;const dd=1-eq/pk;if(dd>mdd)mdd=dd;}
+  for(const d of days){let k=rp/100;eq*=1+(d.r.reduce((a,b)=>a+b,0)-SLIT*d.r.length)*k;if(eq<=0)return 1;if(eq>pk)pk=eq;const dd=1-eq/pk;if(dd>mdd)mdd=dd;}
   return mdd;
 }
 const MARGIN=1.5, TOLWARN=66, RHARD=1.5;
@@ -300,7 +301,7 @@ taxEl.addEventListener('input',()=>{clearTimeout(window._t);window._t=setTimeout
 [y1,y2].forEach(e=>e.addEventListener('change',run));
 
 
-function simulate(o,days,payTax){
+function simulate(o,days,payTax,sl=0){
   const V=X[o.y1];
   let eq=o.cap, ruined=false, curY=null, yStart=eq, carry=[], totTax=0, acc=o.cap, hwm=o.cap, totFee=0;
   const wk=t=>Math.floor((t.getTime()/DAY+3)/7);
@@ -320,7 +321,7 @@ function simulate(o,days,payTax){
     if(ruined){curve.push({...d,eq:0,pnl:0});continue;}
     let risk=o.mode==='pct'?eq*o.risk/100:o.risk;
     const v=V&&V[d.i], r=v?v.map(x=>x/1000):d.r;
-    const pnl=r.reduce((a,b)=>a+b,0)*risk;
+    const pnl=(r.reduce((a,b)=>a+b,0)-sl*r.length)*risk;
     eq+=pnl; acc+=pnl; if(eq<=0){eq=0;ruined=true;}
     if(payTax&&o.fee>0&&!ruined&&(k===days.length-1||wk(days[k+1].t)!==wk(d.t))&&acc>hwm){const f=(acc-hwm)*o.fee/100;acc-=f;eq-=f;hwm=acc;totFee+=f;}
     curve.push({...d,r,eq,pnl});
@@ -350,16 +351,16 @@ function run(){
     const keys=Object.keys(ys);
     if(keys.length>=4){excluded=keys.sort((p,q)=>ys[q]-ys[p]).slice(0,2).map(Number).sort();days=days.filter(d=>!excluded.includes(d.y));}
   }
-  const g=simulate(o,days,false), n=simulate(o,days,true);
-  render(o,g,n,excluded,dropBest&&!excluded.length);
+  const g=simulate(o,days,false), n=simulate(o,days,true), p=simulate(o,days,false,SLIT);
+  render(o,g,n,p,excluded,dropBest&&!excluded.length);
 }
 
-function render(o,g,n,excluded,tooShort){
+function render(o,g,n,p,excluded,tooShort){
   const c=g.curve, out=$('out');
   if(!c.length){out.innerHTML='<div class="card">Nessun trade nel periodo scelto.</div>';return;}
   let nT=0,w=0,gp=0,gl=0,maxSt=0,st=0;
   c.forEach(d=>d.r.forEach(r=>{nT++;if(r>0){w++;gp+=r;st=0}else{gl-=r;st++;if(st>maxSt)maxSt=st}}));
-  let pk=o.cap,mdd=0,mddE=0;c.forEach(d=>{if(d.eq>pk)pk=d.eq;const dd=(pk-d.eq)/pk*100;if(dd>mdd)mdd=dd;if(pk-d.eq>mddE)mddE=pk-d.eq;});
+  let pk=o.cap,mdd=0,mddE=0;p.curve.forEach(d=>{if(d.eq>pk)pk=d.eq;const dd=(pk-d.eq)/pk*100;if(dd>mdd)mdd=dd;if(pk-d.eq>mddE)mddE=pk-d.eq;});
   const span=(c[c.length-1].t-new Date(Date.UTC(o.y1,0,1)))/DAY/365.25 - excluded.length;
   const yrs=Math.max(span,0.1);
   const grossP=g.eq-o.cap, netP=n.eq-o.cap;
@@ -389,7 +390,7 @@ function render(o,g,n,excluded,tooShort){
     <div class="kpi"><div class="l">Guadagno netto</div><div class="v">${eur(netP)}</div><div class="pc ${netP<0?'neg':''}">${netP>=0?'+':''}${pct(netP/o.cap*100,0)}</div><div class="n">già al netto di FEE e tasse</div></div>
     <div class="kpi"><div class="l">Guadagno lordo</div><div class="v">${eur(grossP)}</div><div class="pc ${grossP<0?'neg':''}">${grossP>=0?'+':''}${pct(grossP/o.cap*100,0)}</div><div class="n">${pct(cg)} medio all'anno</div></div>
     <div class="kpi"><div class="l">Guadagno medio annuo</div><div class="v">${eur(netP/yrs)}</div><div class="pc ${netP<0?'neg':''}">${netP>=0?'+':''}${pct(netP/o.cap*100/yrs,1)} all'anno</div><div class="n">lordo ${eur(grossP/yrs)} (${pct(grossP/o.cap*100/yrs,1)})</div></div>
-    <div class="kpi"><div class="l">Calo massimo</div><div class="v">${pct(-mdd)}</div><div class="pc neg" style="font-size:14px">${eur(-mddE)}</div><div class="n">nel momento peggiore</div></div>
+    <div class="kpi"><div class="l">Calo massimo</div><div class="v">${pct(-mdd)}</div><div class="pc neg" style="font-size:14px">${eur(-mddE)}</div><div class="n">nel momento peggiore, slittamento stimato incluso</div></div>
   </div>
   <div class="disc"><span class="ic">⚠️</span><span><b>Risultati statistici, non garanzia di rendimenti futuri.</b> Sono ottenuti simulando il sistema sui dati storici: mostrano come sarebbe andata in passato, non come andrà in futuro.</span></div>
 
