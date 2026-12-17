@@ -14,7 +14,7 @@
     { id: 'sim', t: 'Prova il simulatore', d: 'Come sarebbe andata dal 2003 a oggi, con il capitale che scegli tu.', h: './', pag: 'index', min: '3 min' },
     { id: 'tg', t: 'Entra nel canale Telegram', d: 'Gratis: ogni sera il risultato reale del giorno. Guardalo per un po\' prima di decidere.', h: TG, est: true, min: '1 min' },
     { id: 'conto', t: 'Apri il conto FP Trading', d: 'Conto RAW, account Individual, MetaTrader 5, leva 1:500. Capitale minimo 3.000 €.', h: 'come-funziona.html#conto', min: '10 min' },
-    { id: 'aggancia', t: 'Aggancia la strategia AURORA', d: 'Copia proporzionale e il moltiplicatore del tuo profilo. Da lì fa tutto AURORA.', h: 'come-funziona.html#strategia', min: '5 min' },
+    { id: 'aggancia', t: 'Aggancia la strategia AURORA', d: 'Scalabilità automatica e il Ratio del tuo profilo. Da lì fa tutto AURORA.', h: 'come-funziona.html#strategia', min: '5 min' },
     { id: 'dove', t: 'Dove sei nella storia', d: 'Quando sei dentro: il tuo risultato e cosa è successo a chi era nella tua situazione.', h: 'dove-sei.html', pag: 'dove-sei', min: 'quando vuoi' }
   ];
   var KEY = 'aurora_percorso_v1';

@@ -126,7 +126,7 @@ function go(d){if(d>0&&cur===N-1){result();return;}cur=Math.max(0,Math.min(N-1,c
 function result(){var s=0,prof='P',stop=false;for(var i=0;i<N;i++){var v=D[i][A[i]][0];if(v==='X')stop=true;else if(typeof v==='number')s+=v;else prof=v;}
 var names={P:'Prudente (0,42%)',D:'Dinamico (0,74%)',A:'Aggressivo (1,06%)'},rt,rd,lk=true;
 if(stop||s<=3){rt='🔴 Forse oggi non è il momento';rd='Dalle tue risposte, entrare adesso potrebbe metterti in difficoltà nei periodi negativi, che arriveranno di sicuro. Non c\'è fretta: segui il canale per qualche mese, guarda come vanno davvero le cose e decidi dopo.';lk=false;}
-else if(s>=7){rt='🟢 Sei pronto';rd='Hai le idee chiare su come affrontare i periodi negativi. Profilo che fa per te: <b>'+names[prof]+'</b>. Se hai dubbi, parti dal Prudente: potrai sempre alzare il moltiplicatore dopo.';}
+else if(s>=7){rt='🟢 Sei pronto';rd='Hai le idee chiare su come affrontare i periodi negativi. Profilo che fa per te: <b>'+names[prof]+'</b>. Se hai dubbi, parti dal Prudente: potrai sempre alzare il Ratio dopo.';}
 else{rt='🟡 Puoi entrare, con il profilo Prudente';rd='Hai capito i rischi, ma su qualche punto conviene andare con calma. Parti dal profilo <b>Prudente (0,42%)</b> e con una cifra più bassa: se ti trovi bene, potrai aumentare più avanti.';}
 document.getElementById('rt').textContent=rt;document.getElementById('rd').innerHTML=rd;
 document.getElementById('rl').style.display=lk?'inline-block':'none';
@@ -137,6 +137,6 @@ var t=document.querySelectorAll('.tip');for(i=0;i<t.length;i++)t[i].style.displa
 document.getElementById('res').style.display='none';document.getElementById('quiz').style.display='block';bar();show();}
 show();bar();
 </script><script data-goatcounter="https://aurorab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="percorso.js?v=101"></script>
+<script src="percorso.js?v=102"></script>
 <script src="contatore.js?v=101"></script>
 </body></html>
