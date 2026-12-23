@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="data.js"></script>
+<script src="data.js?v=2"></script>
 <style>
 :root{
   color-scheme:dark;
@@ -215,7 +215,8 @@ footer{margin-top:22px}
 <script>
 const BASE=Date.UTC(2003,0,1), DAY=86400000;
 const MESI=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
-const DAYS=D.map((a,i)=>{const t=new Date(BASE+a[0]*DAY);return{i,t,y:t.getUTCFullYear(),m:t.getUTCMonth(),k:t.toISOString().slice(0,10),r:a.slice(1).map(x=>x/1000)}});
+const DAYS=D.map((a,i)=>{const t=new Date(BASE+a[0]*DAY);return{i,t,y:t.getUTCFullYear(),m:t.getUTCMonth(),k:t.toISOString().slice(0,10),r:a[1]/1000}});
+const nMed=d=>N[d.y*12+d.m];
 const Y0=DAYS[0].y, YN=DAYS[DAYS.length-1].y;
 const $=id=>document.getElementById(id);
 const capEl=$('cap'),riskEl=$('risk'),y1=$('y1'),y2=$('y2'),taxEl=$('tax'),tg=$('tg');
@@ -229,7 +230,7 @@ y1.value=Math.max(Y0,2020);y2.value=YN;
 let dropBest=false;
 const PAGE_URL='https://carraro18.github.io/AURORA/';
 const TG_URL='https://t.me/+cAgJJ-rI9ok3ZTY8'; // link del canale Telegram (es. https://t.me/nomecanale)
-const MAXT=Math.max(...DAYS.map(d=>d.r.length));
+const MAXT=4;
 const CAPMIN=3000, FEE=30;
 const SLIT=0.01; // slittamento medio stimato: 1% del rischio di ogni trade; nel calo massimo e nel rischio, non nei guadagni
 
@@ -246,7 +247,7 @@ function updHint(){
   $('dayHint').textContent='Rischio massimo giornaliero: '+eur(MAXT*e,MAXT*e<100?2:0)+' ('+pct(MAXT*p,1)+' del capitale), se tutti i trade del giorno chiudono in perdita';
 }
 // calo peggiore dello storico con la stessa cifra a ogni trade (slittamento incluso), in % del capitale iniziale per chi parte nel momento peggiore
-const DDR=(()=>{let c=0,pk=0,m=0;for(const d of DAYS){c+=d.r.reduce((a,b)=>a+b,0)-SLIT*d.r.length;if(c>pk)pk=c;if(pk-c>m)m=pk-c;}return m;})();
+const DDR=47.175;
 function histDD(rp){return Math.min(1,DDR*rp/100);}
 const MARGIN=1.5, TOLWARN=52.4, RHARD=1.06;
 function riskForTol(t){const target=t/100/MARGIN; let lo=0.001,hi=10;
@@ -300,8 +301,8 @@ function simulate(o,days,payTax,sl=0){
     if(curY!==null&&d.y!==curY)closeYear(curY);
     curY=d.y;
     if(ruined){curve.push({...d,eq:0,pnl:0});continue;}
-    const v=V&&V[d.i], r=(v?v.map(x=>x/1000):d.r).map(x=>sl?x-sl:x);
-    const pnl=r.reduce((a,b)=>a+b,0)*o.risk;
+    const v=V&&V[d.i], r=(v!=null?v/1000:d.r)-sl*nMed(d);
+    const pnl=r*o.risk;
     eq+=pnl; acc+=pnl; if(eq<=0){eq=0;ruined=true;}
     if(payTax&&o.fee>0&&!ruined&&(k===days.length-1||wk(days[k+1].t)!==wk(d.t))&&acc>hwm){const f=(acc-hwm)*o.fee/100;acc-=f;eq-=f;hwm=acc;totFee+=f;}
     curve.push({...d,r,eq,pnl});
@@ -327,7 +328,7 @@ function run(){
   }
   let days=DAYS.filter(d=>d.y>=a&&d.y<=b), excluded=[];
   if(dropBest){
-    const ys={};days.forEach(d=>{ys[d.y]=(ys[d.y]||0)+d.r.reduce((x,y)=>x+y,0)});
+    const ys={};days.forEach(d=>{ys[d.y]=(ys[d.y]||0)+d.r});
     const keys=Object.keys(ys);
     if(keys.length>=4){excluded=keys.sort((p,q)=>ys[q]-ys[p]).slice(0,2).map(Number).sort();days=days.filter(d=>!excluded.includes(d.y));}
   }
@@ -339,7 +340,7 @@ function render(o,g,n,p,excluded,tooShort){
   const c=g.curve, out=$('out');
   if(!c.length){out.innerHTML='<div class="card">Nessun trade nel periodo scelto.</div>';return;}
   let nT=0,w=0,gp=0,gl=0,maxSt=0,st=0;
-  c.forEach(d=>d.r.forEach(r=>{nT++;if(r>0){w++;gp+=r;st=0}else{gl-=r;st++;if(st>maxSt)maxSt=st}}));
+  [...new Set(c.map(d=>d.y))].forEach(y=>{const q=(YX[o.y1]&&YX[o.y1][y])||Y[y];nT+=q[0];w+=q[1];gp+=q[2];gl+=q[3];maxSt=Math.max(maxSt,q[6],st+q[4]);st=q[4]===q[0]?st+q[0]:q[5];});
   let pk=o.cap,mdd=0,mddE=0;p.curve.forEach(d=>{if(d.eq>pk)pk=d.eq;const dd=(pk-d.eq)/pk*100;if(dd>mdd)mdd=dd;if(pk-d.eq>mddE)mddE=pk-d.eq;});
   const span=(c[c.length-1].t-new Date(Date.UTC(o.y1,0,1)))/DAY/365.25 - excluded.length;
   const yrs=Math.max(span,0.1);
