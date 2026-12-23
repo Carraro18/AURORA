@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <style>
 :root{
   color-scheme:dark;
@@ -350,7 +350,8 @@ function render(o,g,n,p,excluded,tooShort){
   const best=c.reduce((a,b)=>b.pnl>a.pnl?b:a), worst=c.reduce((a,b)=>b.pnl<a.pnl?b:a);
   const months={},years={};let prev=o.cap;
   c.forEach(d=>{const mk=d.y*12+d.m;if(!months[mk])months[mk]={y:d.y,m:d.m,start:prev,pnl:0};if(!years[d.y])years[d.y]={start:prev,pnl:0};months[mk].pnl+=d.pnl;years[d.y].pnl+=d.pnl;prev=d.eq;});
-  const mA=Object.values(months), posM=mA.filter(m=>m.pnl>0).length;
+  Object.values(months).forEach(m=>{if(Math.abs(m.pnl)<0.0001)m.pnl=0;});
+  const mA=Object.values(months), posM=mA.filter(m=>m.pnl>0.0001).length;
   const yK=Object.keys(years).map(Number), posY=yK.filter(y=>years[y].pnl>0).length;
   const mp=m=>m.pnl/m.start*100;
   const bestM=mA.reduce((a,b)=>mp(b)>mp(a)?b:a), worstM=mA.reduce((a,b)=>mp(b)<mp(a)?b:a);
