@@ -114,7 +114,7 @@ tr.qui td{background:rgba(255,181,71,.08)}
 <div class="card"><div class="ctrl">
 <div><label for="ing">Quando hai iniziato a copiare?</label><input type="date" id="ing"></div>
 <div><span class="lb" id="lbp">Come copi?</span><div class="prof" role="group" aria-labelledby="lbp">
-<button type="button" data-f="0.84" data-p="P" class="on">Prudente 0,42%</button><button type="button" data-f="1.48" data-p="D">Dinamico 0,74%</button><button type="button" data-f="2.12" data-p="A">Aggressivo 1,06%</button></div></div>
+<button type="button" data-f="0.45" data-p="P" class="on">Prudente 0,225%</button><button type="button" data-f="0.75" data-p="D">Dinamico 0,375%</button><button type="button" data-f="1.2" data-p="A">Aggressivo 0,60%</button></div></div>
 </div></div>
 <div class="card">
 <svg class="gauge" viewBox="0 0 400 236" role="img" aria-labelledby="gt"><title id="gt">Il tuo risultato da quando sei entrato</title>
@@ -147,7 +147,7 @@ tr.qui td{background:rgba(255,181,71,.08)}
 <script>
 {
 const R=[[1,79,'1 settimana','2 mesi','9 mesi'],[2.5,62,'2 settimane','3 mesi','9 mesi'],[5,40,'1 mese','4 mesi','9 mesi'],[7.5,26,'2 mesi','5 mesi','9 mesi'],[10,16,'2 mesi','4 mesi','8 mesi'],[15,5,'2 mesi','3 mesi e mezzo','4 mesi e mezzo']];
-let f=0.84,G=[],dati=null,scelta=false;
+let f=0.45,G=[],dati=null,scelta=false;
 const inv={};
 function conta(p){if(inv[p])return;inv[p]=true;let n=0;(function pr(){if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:p,title:p,event:true});else if(n++<40)setTimeout(pr,250);})();}
 const $=id=>document.getElementById(id);
