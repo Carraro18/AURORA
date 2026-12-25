@@ -217,7 +217,7 @@ const BASE=Date.UTC(2003,0,1), DAY=86400000;
 const MESI=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
 const DAYS=D.map((a,i)=>{const t=new Date(BASE+a[0]*DAY);return{i,t,y:t.getUTCFullYear(),m:t.getUTCMonth(),k:t.toISOString().slice(0,10),r:a[1]/1000}});
 const nMed=d=>N[d.y*12+d.m];
-const Y0=2004, YN=2025; // solo anni interi
+const Y0=2004, YN=2026;
 const $=id=>document.getElementById(id);
 const capEl=$('cap'),riskEl=$('risk'),y1=$('y1'),y2=$('y2'),taxEl=$('tax'),tg=$('tg');
 function capVal(){return +String(capEl.value).replace(/\D/g,'');}
@@ -474,7 +474,7 @@ function toast(m){const e=$('toast');e.textContent=m;e.style.opacity=1;setTimeou
 fromTol();run();
 </script>
 <script data-goatcounter="https://aurorab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="percorso.js?v=104"></script>
+<script src="percorso.js?v=105"></script>
 <script src="contatore.js?v=101"></script>
 </body>
 </html>
