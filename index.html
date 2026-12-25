@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AURORA Trading System – Simulatore storico</title>
-<meta name="description" content="Quanto avresti guadagnato con AURORA? Simulatore sui dati storici dal 2003.">
+<meta name="description" content="Quanto avresti guadagnato con AURORA? Simulatore sui dati storici dal 2004.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AURORA Trading System">
 <meta property="og:title" content="AURORA Trading System – Simulatore storico">
-<meta property="og:description" content="Quanto avresti guadagnato con AURORA? Prova il simulatore sui dati storici dal 2003.">
+<meta property="og:description" content="Quanto avresti guadagnato con AURORA? Prova il simulatore sui dati storici dal 2004.">
 <meta property="og:url" content="https://carraro18.github.io/AURORA/">
 <meta property="og:image" content="https://carraro18.github.io/AURORA/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -169,7 +169,7 @@ footer{margin-top:22px}
       <div class="by">by Samuele Carraro</div>
     </div>
     <div class="intro">
-      <div class="pill" style="display:inline-block">Simulatore sui dati storici dal 2003</div>
+      <div class="pill" style="display:inline-block">Simulatore sui dati storici dal 2004</div>
       <h1>Quanto avresti guadagnato con AURORA?</h1>
       <p>Scegli capitale, perdita massima che accetti e periodo: il simulatore ripercorre tutti i trade storici del sistema e ti mostra il risultato.</p>
     </div>
@@ -187,6 +187,7 @@ footer{margin-top:22px}
         <div class="field"><label for="y1">Dall'anno</label><select id="y1"></select></div>
         <div class="field"><label for="y2">All'anno</label><select id="y2"></select></div>
       </div>
+      <div class="sub" style="margin:-4px 0 12px">Lo storico parte da gennaio 2004, il primo anno intero. Il 2003, iniziato a maggio, era negativo. Il 2026 è ancora in corso.</div>
       <div class="field"><label for="tax">Tasse sul guadagno (%)</label><input id="tax" type="number" inputmode="decimal" min="0" max="60" step="any" value="26"></div>
       <div class="toggle" id="tg" role="switch" aria-checked="false" tabindex="0"><div class="sw"></div><div><b>Togli i 2 anni migliori</b><span>Prova più severa: il calcolo salta i due anni in cui il sistema ha reso di più</span></div></div>
     </aside>
@@ -217,7 +218,7 @@ const BASE=Date.UTC(2003,0,1), DAY=86400000;
 const MESI=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
 const DAYS=D.map((a,i)=>{const t=new Date(BASE+a[0]*DAY);return{i,t,y:t.getUTCFullYear(),m:t.getUTCMonth(),k:t.toISOString().slice(0,10),r:a[1]/1000}});
 const nMed=d=>N[d.y*12+d.m];
-const Y0=DAYS[0].y, YN=DAYS[DAYS.length-1].y;
+const Y0=2004, YN=DAYS[DAYS.length-1].y;
 const $=id=>document.getElementById(id);
 const capEl=$('cap'),riskEl=$('risk'),y1=$('y1'),y2=$('y2'),taxEl=$('tax'),tg=$('tg');
 function capVal(){return +String(capEl.value).replace(/\D/g,'');}
@@ -474,7 +475,7 @@ function toast(m){const e=$('toast');e.textContent=m;e.style.opacity=1;setTimeou
 fromTol();run();
 </script>
 <script data-goatcounter="https://aurorab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="percorso.js?v=102"></script>
+<script src="percorso.js?v=103"></script>
 <script src="contatore.js?v=101"></script>
 </body>
 </html>
