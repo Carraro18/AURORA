@@ -197,7 +197,7 @@ footer{margin-top:22px}
   <footer class="legal card">
     <h2>Disclaimer – avvertenze importanti</h2>
     <ul>
-      <li><b>Simulazione ipotetica.</b> I risultati sono calcolati applicando le regole del sistema ai prezzi storici: non sono risultati di un conto reale. Le simulazioni hanno limiti noti (spread e commissioni inclusi; lo slittamento, cioè la differenza tra il prezzo previsto e quello eseguito, è stimato pari all'1% del rischio di ogni trade: è compreso nel calo massimo; guadagni, anni e mesi positivi non lo comprendono e sarebbero più bassi) e possono differire, anche molto, da quanto ottenibile davvero.</li>
+      <li><b>Simulazione ipotetica.</b> I risultati sono calcolati applicando le regole del sistema ai prezzi storici: non sono risultati di un conto reale. Le simulazioni hanno limiti noti (spread e commissioni inclusi; lo slittamento, cioè la differenza tra il prezzo previsto e quello eseguito, è stimato pari all'1% del rischio di ogni trade: è compreso nei guadagni, negli anni e mesi positivi e nel calo massimo; quello reale può essere più alto) e possono differire, anche molto, da quanto ottenibile davvero.</li>
       <li><b>Senza interesse composto.</b> I guadagni sono calcolati con la stessa cifra rischiata a ogni trade, senza reinvestirli. Reinvestendoli, nello storico il guadagno su più anni sarebbe stato quasi sempre più alto, ma di solito anche i cali sarebbero stati più forti.</li>
       <li><b>Nessuna garanzia.</b> I risultati passati, e a maggior ragione quelli simulati, non sono indicativi né garanzia di risultati futuri.</li>
       <li><b>Rischio elevato.</b> Il trading su valute e indici tramite CFD e leva finanziaria comporta un rischio elevato di perdere denaro rapidamente, fino all'intero capitale investito. Investi solo denaro che puoi permetterti di perdere.</li>
@@ -232,7 +232,7 @@ const PAGE_URL='https://carraro18.github.io/AURORA/';
 const TG_URL='https://t.me/+cAgJJ-rI9ok3ZTY8'; // link del canale Telegram (es. https://t.me/nomecanale)
 const MAXT=4;
 const CAPMIN=3000, FEE=30;
-const SLIT=0.01; // slittamento medio stimato: 1% del rischio di ogni trade; nel calo massimo e nel rischio, non nei guadagni
+const SLIT=0.01; // slittamento medio stimato: 1% del rischio di ogni trade; compreso in guadagni, anni, mesi, calo massimo e rischio
 
 const fmt=(v,d)=>Math.abs(v).toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'});
 const eur=(v,d=0)=>(v<0?'−':'')+'€ '+fmt(v,d);
@@ -332,7 +332,7 @@ function run(){
     const keys=Object.keys(ys);
     if(keys.length>=4){excluded=keys.sort((p,q)=>ys[q]-ys[p]).slice(0,2).map(Number).sort();days=days.filter(d=>!excluded.includes(d.y));}
   }
-  const g=simulate(o,days,false), n=simulate(o,days,true), p=simulate(o,days,false,SLIT);
+  const g=simulate(o,days,false,SLIT), n=simulate(o,days,true,SLIT), p=g;
   render(o,g,n,p,excluded,dropBest&&!excluded.length);
 }
 
@@ -341,6 +341,7 @@ function render(o,g,n,p,excluded,tooShort){
   if(!c.length){out.innerHTML='<div class="card">Nessun trade nel periodo scelto.</div>';return;}
   let nT=0,w=0,gp=0,gl=0,maxSt=0,st=0;
   [...new Set(c.map(d=>d.y))].forEach(y=>{const q=(YX[o.y1]&&YX[o.y1][y])||Y[y];nT+=q[0];w+=q[1];gp+=q[2];gl+=q[3];maxSt=Math.max(maxSt,q[6],st+q[4]);st=q[4]===q[0]?st+q[0]:q[5];});
+  gp-=SLIT*w; gl+=SLIT*(nT-w); // slittamento anche nel profit factor
   let pk=o.cap,mdd=0,mddE=0;p.curve.forEach(d=>{if(d.eq>pk)pk=d.eq;const dd=(pk-d.eq)/pk*100;if(dd>mdd)mdd=dd;if(pk-d.eq>mddE)mddE=pk-d.eq;});
   const span=(c[c.length-1].t-new Date(Date.UTC(o.y1,0,1)))/DAY/365.25 - excluded.length;
   const yrs=Math.max(span,0.1);
@@ -375,7 +376,7 @@ function render(o,g,n,p,excluded,tooShort){
     <div class="kpi"><div class="l">Calo massimo</div><div class="v">${pct(-mdd)}</div><div class="pc neg" style="font-size:14px">${eur(-mddE)}</div><div class="n">nel momento peggiore, slittamento stimato incluso</div></div>
   </div>
   <div class="disc" style="color:#c9f5ea;background:rgba(62,230,200,.10);border-color:rgba(62,230,200,.45);border-left-color:#3ee6c8;margin-bottom:12px"><span class="ic">ℹ️</span><span><b style="color:#e6fffa">Dati senza interesse composto.</b> Il rischio resta la stessa cifra a ogni trade e i guadagni non vengono reinvestiti. Reinvestendoli, nello storico il guadagno su più anni sarebbe stato quasi sempre più alto, ma di solito con cali più forti.</span></div>
-  <div class="disc" style="margin-bottom:12px"><span class="ic">⚠️</span><span><b>Slittamento non compreso.</b></span></div>
+  <div class="disc" style="margin-bottom:12px"><span class="ic">⚠️</span><span><b>Slittamento stimato compreso.</b></span></div>
   <div class="disc"><span class="ic">⚠️</span><span><b>Risultati statistici, non garanzia di rendimenti futuri.</b> Sono ottenuti simulando il sistema sui dati storici: mostrano come sarebbe andata in passato, non come andrà in futuro.</span></div>
 
   <div class="card">
