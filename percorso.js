@@ -11,7 +11,7 @@
     { id: 'cosa', t: "Cos'è AURORA", d: 'Chi c\'è dietro, cosa fa e cosa trovi nel canale.', h: 'benvenuto.html', pag: 'benvenuto', min: '2 min' },
     { id: 'come', t: 'Come funziona', d: 'Come lavora AURORA, quanto costa e quali rischi ci sono.', h: 'come-funziona.html', pag: 'come-funziona', min: '4 min' },
     { id: 'test', t: 'Fai il test', d: '5 domande per capire se sei pronto e quale profilo fa per te.', h: 'test.html', pag: 'test', min: '2 min' },
-    { id: 'sim', t: 'Prova il simulatore', d: 'Come sarebbe andata dal 2004 a oggi, con il capitale che scegli tu.', h: './', pag: 'index', min: '3 min' },
+    { id: 'sim', t: 'Prova il simulatore', d: 'Come sarebbe andata dal 2004 al 2025, con il capitale che scegli tu.', h: './', pag: 'index', min: '3 min' },
     { id: 'tg', t: 'Entra nel canale Telegram', d: 'Gratis: ogni sera il risultato reale del giorno. Guardalo per un po\' prima di decidere.', h: TG, est: true, min: '1 min' },
     { id: 'conto', t: 'Apri il conto FP Trading', d: 'Conto RAW, account Individual, MetaTrader 5, leva 1:500. Capitale minimo 3.000 €.', h: 'come-funziona.html#conto', min: '10 min' },
     { id: 'aggancia', t: 'Aggancia la strategia AURORA', d: 'Scalabilità automatica e il Ratio del tuo profilo. Da lì fa tutto AURORA.', h: 'come-funziona.html#strategia', min: '5 min' },
