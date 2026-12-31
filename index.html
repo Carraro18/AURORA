@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AURORA Trading System – Simulatore storico</title>
-<meta name="description" content="Quanto avresti guadagnato con AURORA? Simulatore sui dati storici dal 2004.">
+<meta name="description" content="Quanto avresti guadagnato con AURORA? Simulatore sui dati storici dal 2003.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AURORA Trading System">
 <meta property="og:title" content="AURORA Trading System – Simulatore storico">
-<meta property="og:description" content="Quanto avresti guadagnato con AURORA? Prova il simulatore sui dati storici dal 2004.">
+<meta property="og:description" content="Quanto avresti guadagnato con AURORA? Prova il simulatore sui dati storici dal 2003.">
 <meta property="og:url" content="https://carraro18.github.io/AURORA/">
 <meta property="og:image" content="https://carraro18.github.io/AURORA/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="data.js?v=3"></script>
+<script src="data.js?v=4"></script>
 <style>
 :root{
   color-scheme:dark;
@@ -169,7 +169,7 @@ footer{margin-top:22px}
       <div class="by">by Samuele Carraro</div>
     </div>
     <div class="intro">
-      <div class="pill" style="display:inline-block">Simulatore sui dati storici dal 2004</div>
+      <div class="pill" style="display:inline-block">Simulatore sui dati storici dal 2003</div>
       <h1>Quanto avresti guadagnato con AURORA?</h1>
       <p>Scegli capitale, perdita massima che accetti e periodo: il simulatore ripercorre tutti i trade storici del sistema e ti mostra il risultato.</p>
     </div>
@@ -206,7 +206,9 @@ footer{margin-top:22px}
       <li><b>Responsabilità.</b> Chi decide di copiare AURORA lo fa per propria scelta e si assume interamente i rischi dell'investimento.</li>
       <li><b>FEE e guadagno netto.</b> Il guadagno lordo è prima di FEE e tasse. Il guadagno netto toglie la FEE 30% (calcolata ogni settimana, solo sulla parte di conto sopra il massimo già raggiunto) e poi le tasse sul guadagno che resta. Se la FEE non fosse deducibile dalle tasse, il netto reale sarebbe un po' più basso.</li>
       <li><b>Tasse.</b> Le imposte sono una stima semplificata (aliquota unica, perdite compensate nei 4 anni successivi) e non sono consulenza fiscale.</li>
-      <li><b>Dettagli tecnici.</b> Trade ricostruiti su dati a 1 minuto; calo massimo misurato sulle chiusure giornaliere (dentro la giornata può essere stato maggiore).</li>
+      <li><b>Dettagli tecnici.</b> Trade ricostruiti su dati a 1 minuto; calo massimo misurato sulle chiusure giornaliere (dentro la giornata può essere stato maggiore). I dati vanno dal 5 maggio 2003 al 19 novembre 2026.</li>
+      <li><b>Regole scelte conoscendo il passato.</b> Il simulatore applica a tutti gli anni le regole di AURORA in vigore da gennaio 2027, messe a punto anche guardando questo stesso storico: il risultato è più ottimista di quello che ci si può aspettare dal vivo.</li>
+      <li><b>Primi anni.</b> Fino al 2012 lo storico comprende quasi solo le valute; gli indici entrano dal 2013. I primi anni hanno quindi meno trade e sono meno rappresentativi di AURORA di oggi.</li>
     </ul>
   </footer>
 </div>
@@ -216,8 +218,7 @@ footer{margin-top:22px}
 const BASE=Date.UTC(2003,0,1), DAY=86400000;
 const MESI=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
 const DAYS=D.map((a,i)=>{const t=new Date(BASE+a[0]*DAY);return{i,t,y:t.getUTCFullYear(),m:t.getUTCMonth(),k:t.toISOString().slice(0,10),r:a[1]/1000}});
-const nMed=d=>N[d.y*12+d.m];
-const Y0=2004, YN=2026;
+const Y0=2003, YN=2026;
 const $=id=>document.getElementById(id);
 const capEl=$('cap'),riskEl=$('risk'),y1=$('y1'),y2=$('y2'),taxEl=$('tax'),tg=$('tg');
 function capVal(){return +String(capEl.value).replace(/\D/g,'');}
@@ -226,13 +227,12 @@ function fmtCap(){const v=capEl.value,pos=capEl.selectionStart??v.length;const b
   let p=0,c=0;while(p<f.length&&c<before){if(/\d/.test(f[p]))c++;p++;}try{capEl.setSelectionRange(p,p);}catch(e){}}
 capEl.addEventListener('input',fmtCap);
 for(let y=Y0;y<=YN;y++){y1.add(new Option(y,y));y2.add(new Option(y,y));}
-y1.value=Math.max(Y0,2020);y2.value=YN;
+y1.value=Y0;y2.value=YN;
 let dropBest=false;
 const PAGE_URL='https://carraro18.github.io/AURORA/';
 const TG_URL='https://t.me/+cAgJJ-rI9ok3ZTY8'; // link del canale Telegram (es. https://t.me/nomecanale)
-const MAXT=4;
+const MAXT=9; // tutte le posizioni possibili chiuse in perdita lo stesso giorno
 const CAPMIN=3000, FEE=30;
-const SLIT=0.01; // slittamento medio stimato: 1% del rischio di ogni trade; compreso in guadagni, anni, mesi, calo massimo e rischio
 
 const fmt=(v,d)=>Math.abs(v).toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'});
 const eur=(v,d=0)=>(v<0?'−':'')+'€ '+fmt(v,d);
@@ -244,7 +244,7 @@ function updHint(){
   if(!(c>0&&r>0)){$('riskHint').textContent='';return;}
   const e=r, p=r/c*100;
   $('riskHint').textContent = '= '+pct(p,2)+' del capitale iniziale';
-  $('dayHint').textContent='Rischio massimo giornaliero: '+eur(MAXT*e,MAXT*e<100?2:0)+' ('+pct(MAXT*p,1)+' del capitale), se tutti i trade del giorno chiudono in perdita';
+  $('dayHint').textContent='Caso estremo in un giorno: '+eur(MAXT*e,MAXT*e<100?2:0)+' ('+pct(MAXT*p,1)+' del capitale), se tutte le posizioni possibili chiudono in perdita insieme. Di solito sono molte meno';
 }
 // calo peggiore stimato (stima prudente) con la stessa cifra a ogni trade, in % del capitale iniziale per chi parte nel momento peggiore
 const DDR=88.3;
@@ -283,7 +283,7 @@ taxEl.addEventListener('input',()=>{clearTimeout(window._t);window._t=setTimeout
 [y1,y2].forEach(e=>e.addEventListener('change',run));
 
 
-function simulate(o,days,payTax,sl=0){
+function simulate(o,days,payTax){
   const V=X[o.y1];
   let eq=o.cap, ruined=false, curY=null, yStart=eq, carry=[], totTax=0, acc=o.cap, hwm=o.cap, totFee=0;
   const wk=t=>Math.floor((t.getTime()/DAY+3)/7);
@@ -301,7 +301,7 @@ function simulate(o,days,payTax,sl=0){
     if(curY!==null&&d.y!==curY)closeYear(curY);
     curY=d.y;
     if(ruined){curve.push({...d,eq:0,pnl:0});continue;}
-    const v=V&&V[d.i], r=(v!=null?v/1000:d.r)-sl*nMed(d);
+    const v=V&&V[d.i], r=(v!=null?v/1000:d.r);
     const pnl=r*o.risk;
     eq+=pnl; acc+=pnl; if(eq<=0){eq=0;ruined=true;}
     if(payTax&&o.fee>0&&!ruined&&(k===days.length-1||wk(days[k+1].t)!==wk(d.t))&&acc>hwm){const f=(acc-hwm)*o.fee/100;acc-=f;eq-=f;hwm=acc;totFee+=f;}
@@ -332,7 +332,7 @@ function run(){
     const keys=Object.keys(ys);
     if(keys.length>=4){excluded=keys.sort((p,q)=>ys[q]-ys[p]).slice(0,2).map(Number).sort();days=days.filter(d=>!excluded.includes(d.y));}
   }
-  const g=simulate(o,days,false,SLIT), n=simulate(o,days,true,SLIT), p=g;
+  const g=simulate(o,days,false), n=simulate(o,days,true), p=g;
   render(o,g,n,p,excluded,dropBest&&!excluded.length);
 }
 
@@ -341,7 +341,7 @@ function render(o,g,n,p,excluded,tooShort){
   if(!c.length){out.innerHTML='<div class="card">Nessun trade nel periodo scelto.</div>';return;}
   let nT=0,w=0,gp=0,gl=0,maxSt=0,st=0;
   [...new Set(c.map(d=>d.y))].forEach(y=>{const q=(YX[o.y1]&&YX[o.y1][y])||Y[y];nT+=q[0];w+=q[1];gp+=q[2];gl+=q[3];maxSt=Math.max(maxSt,q[6],st+q[4]);st=q[4]===q[0]?st+q[0]:q[5];});
-  gp-=SLIT*w; gl+=SLIT*(nT-w); // slittamento anche nel profit factor
+  gp/=1000; gl/=1000;
   let pk=o.cap,mdd=0,mddE=0;p.curve.forEach(d=>{if(d.eq>pk)pk=d.eq;const dd=(pk-d.eq)/pk*100;if(dd>mdd)mdd=dd;if(pk-d.eq>mddE)mddE=pk-d.eq;});
   const span=(c[c.length-1].t-new Date(Date.UTC(o.y1,0,1)))/DAY/365.25 - excluded.length;
   const yrs=Math.max(span,0.1);
@@ -393,7 +393,7 @@ function render(o,g,n,p,excluded,tooShort){
       <tr><td>Perdite di fila (max)</td><td>${maxSt}</td></tr>
     </table></div>
     <div class="card"><h2>Giorni</h2><table class="kv">
-      <tr><td>Rischio massimo giornaliero</td><td>${eur(MAXT*o.risk)}</td></tr>
+      <tr><td>Perdita massima in un giorno (caso estremo)</td><td>${eur(MAXT*o.risk)}</td></tr>
       <tr><td>Giorni positivi</td><td>${pct(posD/c.length*100,0)}</td></tr>
       <tr><td>Media al giorno</td><td>${eur(grossP/c.length,2)}</td></tr>
       <tr><td>Giorno migliore</td><td>${eur(best.pnl)}</td></tr>
@@ -474,7 +474,7 @@ function toast(m){const e=$('toast');e.textContent=m;e.style.opacity=1;setTimeou
 fromTol();run();
 </script>
 <script data-goatcounter="https://aurorab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="percorso.js?v=105"></script>
+<script src="percorso.js?v=106"></script>
 <script src="contatore.js?v=101"></script>
 </body>
 </html>
